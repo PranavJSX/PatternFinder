@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        width: 260px;
+        font-family: Arial, sans-serif;
+        padding: 10px;
+        margin: 0;
+      }
+      h3 {
+        font-size: 14px;
+        color: #333;
+        margin-top: 0;
+      }
+      button {
+        width: 100%;
+        background-color: #2563eb;
+        color: white;
+        border: none;
+        padding: 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      button:hover {
+        background-color: #1d4ed8;
+      }
+      #result {
+        margin-top: 10px;
+        font-size: 12px;
+        background: #f1f5f9;
+        padding: 8px;
+        border-radius: 4px;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>Dark Pattern Guard</h3>
+    <p style="font-size: 11px; color: #64748b">
+      Scan current page for manipulative design tactics.
+    </p>
+    <button id="scanBtn">Analyze Page</button>
+    <div id="result"></div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

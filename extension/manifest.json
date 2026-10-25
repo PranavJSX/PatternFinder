@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Anti-Dark-Pattern Copilot",
+  "version": "1.0",
+  "description": "Detects deceptive dark patterns on shopping websites using AI.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
