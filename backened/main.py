@@ -20,10 +20,13 @@ async def analyze_page(data:PageContentRequest):
     print(f"[RECIEVED URL]: {data.url}")
     print(f"[TEXT SNIPPET LENGTH]: {len(data.text_snippet)} chars")
 
+    # Debugging step
+    print(f"[SNIPPET PREVIEW] : {data.text_snippet[:500]}...")
+
     # Mock detection logic
     text_lower = data.text_snippet.lower()
 
-    if "only 2 left" in text_lower or "hurry" in text_lower or "countdown" in text_lower:
+    if "only 1 left" in text_lower or "hurry" in text_lower or "countdown" in text_lower:
         return DetectionReport(
             is_dark_pattern=True,
             pattern_type="Urgency Bias / False Security",
@@ -40,4 +43,4 @@ async def analyze_page(data:PageContentRequest):
 
 if __name__=="__main__":
     import uvicorn
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)                                                                
