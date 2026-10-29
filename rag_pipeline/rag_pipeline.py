@@ -25,4 +25,45 @@ def cosine_similarity(vec_a: np.ndarray, vec_b: np.ndarray) -> float:
 
     return float(dot_product/(norm_a*norm_b))
 
+# funciton to create embeddings of different strings
+# mock only
+def get_mock_embeddings(text:str) -> np.ndarray:
+    np.random.seed(len(text))
+    return np.random.rand(128)
+
+# chunks texts, generates embeddings and do a vector search against our knowledge base
+def analyze_text_with_rag(page_text:str):
+    chunks = [chunk.strip() for chunk in page_text.split('.') if len(chunk.strip()> 10)]
+    best_match = None
+    highest_match = 0.0
+
+    for chunk in chunks:
+        chunk_vector = get_mock_embeddings(chunk)
+
+        for kb_item in DARK_PATTERN_KB:
+            kb_vector = get_mock_embeddings(kb_item["description"])
+            score = cosine_similarity(chunk_vector, kb_vector)
+
+            if score > highest_match:
+                highest_match = score
+                best_match = kb_item
+
+    if highest_match > 0.75 and best_match:
+        return {
+            "is_dark_pattern": True,
+            "pattern_type": best_match["pattern_type"],
+            "confidence_score": round(highest_match, 2),
+            "explanation": best_match["explanation"]
+        }
+
+    return {
+        "is_dark_pattern": False,
+        "pattern_type": None,
+        "confidence_score": round(highest_match, 2),
+        "explanation": "No matching semantic dark patterns found via vector search."
+    }
+
+    
+
+
 
