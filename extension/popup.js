@@ -10,7 +10,7 @@ document.getElementById('scanBtn').addEventListener('click', async () => {
     // Extract innerText from the page body
     const [{ result: pageText }] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      func: () => document.body.innerText.substring(0, 3000) // limit snippet size for demo
+      func: () => document.body.innerText.substring()
     });
 
     // 2. Send the extracted text to your FastAPI backend
