@@ -41,7 +41,7 @@ def get_mock_embeddings(text:str) -> np.ndarray:
 
 # chunks texts, generates embeddings and do a vector search against our knowledge base
 def analyze_text_with_rag(page_text:str):
-    chunks = [chunk.strip() for chunk in page_text.split('.') if len(chunk.strip()> 10)]
+    chunks = [chunk.strip() for chunk in page_text.split('.') if len(chunk.strip())> 10]
 
     if not chunks:
         chunks = [page_text]
