@@ -22,6 +22,7 @@ app.add_middleware(
 async def analyze_page(data:PageContentRequest):
     print(f"[RECIEVED URL]:{data.url}")
     print(f"[TEXT SNIPPET LENGTH]:{len(data.text_snippet)} chars")
+    print(f"[HTML CONTENT LENGTH]:{len(data.html_content)} chars")
 
     result = analyze_text_with_rag(data.text_snippet)
     return DarkPatternReport(**result)

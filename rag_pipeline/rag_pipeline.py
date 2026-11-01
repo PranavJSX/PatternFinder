@@ -1,6 +1,6 @@
 import numpy as np
+from typing import List
 from sentence_transformers import SentenceTransformer
-
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
 DARK_PATTERN_KB = [
@@ -40,15 +40,14 @@ def get_mock_embeddings(text:str) -> np.ndarray:
     return np.random.rand(128)
 
 # chunks texts, generates embeddings and do a vector search against our knowledge base
-def analyze_text_with_rag(page_text:str):
+def analyze_text_with_rag(url:str, page_text:str):
     chunks = [chunk.strip() for chunk in page_text.split('.') if len(chunk.strip())> 10]
-
+    
     if not chunks:
         chunks = [page_text]
 
     kb_descriptions = [item["description"] for item in DARK_PATTERN_KB]
     kb_embeddings = model.encode(kb_descriptions)
-
     chunk_embeddings = model.encode(chunks)
 
     best_match = None
@@ -63,18 +62,52 @@ def analyze_text_with_rag(page_text:str):
                 best_match = DARK_PATTERN_KB[j]
 
     if highest_score > 0.55 and best_match:    
+        confidence = round(float(highest_score), 2)
+        deception_score = int(confidence * 100)
+
         return {
-            "is_dark_pattern": True,
-            "pattern_type": best_match["pattern_type"],
-            "confidence_score": round(float(highest_score), 2),
-            "explanation": best_match["explanation"]
+            "scanned_url": "url",
+            "deception_score": deception_score,
+            "summary":{
+                "total_patterns_detected":1,
+                "high_severity_count": 1 if confidence > 0.9 else 0,
+                "medium_severity_count:": 1 if 0.7 < confidence <= 0.9 else 0,
+                "low_severity_count": 1 if 0.7 <= confidence else 0, 
+            },
+            "detected_patterns":[{
+                "id": "dp-001",
+                "category": best_match["pattern_type"],
+                "pattern_type": "Copy/Behaviourl",
+                "severity":"High" if confidence > 0.9 else "medium",
+                "confidence_score": confidence,
+                "explanation": best_match["explanation"],
+                "target_element": {
+                    "tag": "div",
+                    "id": "detected-pattern-block",
+                    "css_selector": "body",
+                    "xpath": "/html/body",
+                    "text_content": best_match["description"],
+                    "bounding_box": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 100,
+                        "height": 50
+                    }
+                },
+                "detection_source": "RAG Vector Search",
+            }],
         }
 
     return {
-        "is_dark_pattern": False,
-        "pattern_type": None,
-        "confidence_score": round(float(highest_score), 2),
-        "explanation": "No matching semantic dark patterns found via vector search."
+        "scanned_url":"url",
+        "deception_score": 0,
+        "summary" : {
+            "total_patterns_detected": 0,
+            "high_severity_count": 0,
+            "medium_severity_count": 0,
+            "low_severity_count": 0
+        },
+        "detected_patterns": []
     }
 
     
