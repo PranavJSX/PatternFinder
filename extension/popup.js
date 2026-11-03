@@ -1,4 +1,4 @@
-document.getElementById('scan-btn').addEventListener('click', async () => {
+document.getElementById('scanBtn').addEventListener('click', async () => {
   const statusDiv = document.getElementById('status');
   statusDiv.textContent = "Scanning page for dark patterns...";
 
