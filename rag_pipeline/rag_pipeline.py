@@ -1,28 +1,12 @@
 import numpy as np
 from typing import List
 from sentence_transformers import SentenceTransformer
+import chromadb
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
-DARK_PATTERN_KB = [
-    {
-        "pattern_type": "Urgency Bias / False Scarcity",
-        "description": "Only a few items left, hurried buying pressure, countdown clocks, limited time availability, selling out fast.",
-        "explanation": "The page uses artificial pressure tactics to create false urgency around product stock or timing."
-    },
-    {
-        "pattern_type": "Sneaked Basket / Forced Add-on",
-        "description": "Items automatically added to cart, hidden insurance fees, pre-checked donation or warranty checkboxes.",
-        "explanation": "The interface sneaks extra items or charges into your transaction without explicit consent."
-    },
-    {
-        "pattern_type": "Confirmshaming",
-        "description": "Guilt-tripping language on decline buttons like 'No thanks, I hate saving money' or 'I prefer paying full price'.",
-        "explanation": "The interface uses emotional manipulation to shame users into opting into marketing or subscriptions."
-    }
-    # Add more patterns here...
-]
-
-# funciton to calculate cosine similarity between 2 arrays
+client = chromadb.PersistentClient(path="./chroma_db")
+collection = client.get_collection(name="dark_patterns_kb")
+   
 def cosine_similarity(vec_a: np.ndarray, vec_b: np.ndarray) -> float:
     dot_product = np.dot(vec_a, vec_b)
     norm_a = np.linalg.norm(vec_a)
@@ -46,60 +30,54 @@ def analyze_text_with_rag(url:str, page_text:str):
     if not chunks:
         chunks = [page_text]
 
-    kb_descriptions = [item["description"] for item in DARK_PATTERN_KB]
-    kb_embeddings = model.encode(kb_descriptions)
-    chunk_embeddings = model.encode(chunks)
+    results = collection.query(
+        query_texts=chunks,
+        n_results=1
+    )
 
-    best_match = None
-    highest_score = 0.0
+    if results and results['distances'] and results['distances'][0]:
+        distance = results['distances'][0][0]
+        similarity_score = 1.0 - distance
 
-    for i, chunk_vec in enumerate(chunk_embeddings):
-        for j, kb_vec in enumerate(kb_embeddings):
-            score = cosine_similarity(chunk_vec, kb_vec)
-
-            if score > highest_score:
-                highest_score = score
-                best_match = DARK_PATTERN_KB[j]
-
-    if highest_score > 0.55 and best_match:    
-        confidence = round(float(highest_score), 2)
-        deception_score = int(confidence * 100)
-
-        return {
-            "scanned_url": "url",
-            "deception_score": deception_score,
-            "summary":{
-                "total_patterns_detected":1,
-                "high_severity_count": 1 if confidence > 0.9 else 0,
-                "medium_severity_count:": 1 if 0.7 < confidence <= 0.9 else 0,
-                "low_severity_count": 1 if 0.7 <= confidence else 0, 
-            },
-            "detected_patterns":[{
-                "id": "dp-001",
-                "category": best_match["pattern_type"],
-                "pattern_type": "Copy/Behaviourl",
-                "severity":"High" if confidence > 0.9 else "medium",
-                "confidence_score": confidence,
-                "explanation": best_match["explanation"],
-                "target_element": {
-                    "tag": "div",
-                    "id": "detected-pattern-block",
-                    "css_selector": "body",
-                    "xpath": "/html/body",
-                    "text_content": best_match["description"],
-                    "bounding_box": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 100,
-                        "height": 50
-                    }
+        if similarity_score > 0.55:
+            metadata = results['metadatas'][0][0]
+            matched_data = results['documents'][0][0]
+            confidence = round(float(similarity_score), 2)
+            return {
+                "scanned_url": "url",
+                "deception_score": int(confidence * 100),
+                "summary":{
+                    "total_patterns_detected":1,
+                    "high_severity_count": 1 if confidence > 0.9 else 0,
+                    "medium_severity_count:": 1 if 0.7 < confidence <= 0.9 else 0,
+                    "low_severity_count": 1 if 0.7 <= confidence else 0, 
                 },
-                "detection_source": "RAG Vector Search",
-            }],
-        }
+                "detected_patterns":[{
+                    "id": "dp-chroma-001",
+                    "category": metadata["pattern_type"],
+                    "pattern_type": "Copy/Behaviourl",
+                    "severity":"High" if confidence > 0.9 else "medium",
+                    "confidence_score": confidence,
+                    "explanation": metadata["explanation"],
+                    "target_element": {
+                        "tag": "div",
+                        "id": "detected-pattern-block",
+                        "css_selector": "body",
+                        "xpath": "/html/body",
+                        "text_content": matched_data,
+                        "bounding_box": {
+                            "x": 0,
+                            "y": 0,
+                            "width": 100,
+                            "height": 50
+                        }
+                    },
+                    "detection_source": "ChromaDB Vector store",
+                }],
+            }
 
     return {
-        "scanned_url":"url",
+        "scanned_url":url,
         "deception_score": 0,
         "summary" : {
             "total_patterns_detected": 0,
