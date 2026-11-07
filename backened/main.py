@@ -3,8 +3,8 @@ import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__),'..')))
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from models import PageContentRequest, DarkPatternReport
 from rag_pipeline.rag_pipeline import analyze_text_with_rag
+from models import PageContentRequest, DarkPatternReport
 
 app = FastAPI(title="Anti-Dark-Pattern API", version="1.0")
 
