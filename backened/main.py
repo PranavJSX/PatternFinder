@@ -26,7 +26,7 @@ async def analyze_page(data:PageContentRequest):
 
     result_dict = analyze_text_with_rag(data.url, data.text_snippet or "")
     return DarkPatternReport(**result_dict)
-
+    
 if __name__=="__main__":
     import uvicorn 
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)                                                                

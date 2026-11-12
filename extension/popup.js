@@ -1,10 +1,13 @@
-document.getElementById('scanBtn').addEventListener('click', async () => {
-  const statusDiv = document.getElementById('status');
+document.getElementById("scanBtn").addEventListener("click", async () => {
+  const statusDiv = document.getElementById("status");
   statusDiv.textContent = "Scanning page for dark patterns...";
 
   try {
     // 1. Query the active browser tab
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
 
     // 2. Execute a script in the active tab to extract text and HTML
     const injectionResults = await chrome.scripting.executeScript({
@@ -13,20 +16,20 @@ document.getElementById('scanBtn').addEventListener('click', async () => {
         return {
           url: window.location.href,
           text_snippet: document.body.innerText,
-          html_content: document.documentElement.outerHTML
+          html_content: document.documentElement.outerHTML,
         };
-      }
+      },
     });
 
     const pageData = injectionResults[0].result;
 
     // 3. Send the extracted data to your FastAPI backend
-    const response = await fetch('http://127.0.0.1:8000/analyze', {
-      method: 'POST',
+    const response = await fetch("http://127.0.0.1:8000/analyze", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json'
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify(pageData)
+      body: JSON.stringify(pageData),
     });
 
     if (!response.ok) {
@@ -41,7 +44,6 @@ document.getElementById('scanBtn').addEventListener('click', async () => {
       <p><b>Deception Score:</b> ${report.deception_score}/100</p>
       <p><b>Patterns Detected:</b> ${report.summary.total_patterns_detected}</p>
     `;
-
   } catch (error) {
     console.error(error);
     statusDiv.textContent = "Error: Failed to connect to backend or scan page.";

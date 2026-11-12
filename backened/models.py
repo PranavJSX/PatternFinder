@@ -31,7 +31,6 @@ class DetectedPattern(BaseModel):
     explanation: str
     target_element: TargetElement
     detection_source: str
-
     class Config:
         populate_by_name = True
 
