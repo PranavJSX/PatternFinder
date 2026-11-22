@@ -222,5 +222,8 @@ __marimo__/
 # Ignore local samples / scratchpad files
 sample.js
 
+# Database files
+/chroma_db/*
+
 .vscode
 

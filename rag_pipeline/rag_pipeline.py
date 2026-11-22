@@ -1,10 +1,13 @@
 import numpy as np
+from pathlib import Path
 from typing import List
 from sentence_transformers import SentenceTransformer
 import chromadb
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
-client = chromadb.PersistentClient(path="./chroma_db")
+BASE_DIR = Path(__file__).resolve().parent
+CHROMA_PATH = BASE_DIR.parent/"chroma_db"
+client = chromadb.PersistentClient(path=str(CHROMA_PATH))
 collection = client.get_collection(name="dark_patterns_kb")
    
 def cosine_similarity(vec_a: np.ndarray, vec_b: np.ndarray) -> float:
