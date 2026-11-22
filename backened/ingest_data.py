@@ -13,7 +13,8 @@ collection = client.get_or_create_collection(
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
-baseline_patterns = [
+patterns = [
+    # Urgency Bias / False Scarcity
     {
         "id": "base-001",
         "pattern_type": "Urgency Bias / False Scarcity",
@@ -21,20 +22,23 @@ baseline_patterns = [
         "explanation": "The page uses artificial pressure tactics to create false urgency around product stock or timing.",
     },
     {
-        "id": "base-002",
-        "pattern_type": "Sneaked Basket / Forced Add-on",
-        "description": "Items automatically added to cart, hidden insurance fees, pre-checked donation or warranty checkboxes.",
-        "explanation": "The interface sneaks extra items or charges into your transaction without explicit consent.",
+        "id": "urg-001",
+        "pattern_type": "Urgency Bias / False Scarcity",
+        "description": "Only 1 left in stock.",
+        "explanation": "Low-stock scarcity message designed to pressure immediate purchase.",
     },
     {
-        "id": "base-003",
-        "pattern_type": "Confirmshaming",
-        "description": "Guilt-tripping language on decline buttons like 'No thanks, I hate saving money' or 'I prefer paying full price'.",
-        "explanation": "The interface uses emotional manipulation to shame users into opting into marketing or subscriptions.",
+        "id": "urg-002",
+        "pattern_type": "Urgency Bias / False Scarcity",
+        "description": "Limited time deal",
+        "explanation": "Time-bounded deal label creating urgency to buy before the offer ends.",
     },
-]
-
-synthetic_patterns = [
+    {
+        "id": "urg-003",
+        "pattern_type": "Urgency Bias / False Scarcity",
+        "description": "Order within 3 hrs 23 mins",
+        "explanation": "Delivery countdown window encouraging hurried checkout.",
+    },
     {
         "id": "syn-001",
         "pattern_type": "Urgency Bias / False Scarcity",
@@ -47,11 +51,25 @@ synthetic_patterns = [
         "description": "Flash sale ends in 00:03:45! Don't miss out on massive discounts.",
         "explanation": "A ticking countdown clock intended to induce panic buying.",
     },
+
+    # Sneaked Basket / Forced Add-on
     {
-        "id": "syn-003",
-        "pattern_type": "Confirmshaming",
-        "description": "No thanks, I don't care about my family's financial security.",
-        "explanation": "Manipulative decline button text guilting the user into buying insurance.",
+        "id": "base-002",
+        "pattern_type": "Sneaked Basket / Forced Add-on",
+        "description": "Items automatically added to cart, hidden insurance fees, pre-checked donation or warranty checkboxes.",
+        "explanation": "The interface sneaks extra items or charges into your transaction without explicit consent.",
+    },
+    {
+        "id": "sneak-001",
+        "pattern_type": "Sneaked Basket / Forced Add-on",
+        "description": "Add a Protection Plan",
+        "explanation": "Prompts an extra protection plan add-on alongside the main purchase.",
+    },
+    {
+        "id": "sneak-002",
+        "pattern_type": "Sneaked Basket / Forced Add-on",
+        "description": "1 Year Extended Warranty",
+        "explanation": "Optional warranty add-on positioned right near the buy/checkout flow.",
     },
     {
         "id": "syn-004",
@@ -59,30 +77,30 @@ synthetic_patterns = [
         "description": "Add 1-year extended protection plan for ₹499 (pre-checked by default).",
         "explanation": "Opt-out design pattern sneaking an extra fee into the final bill.",
     },
+
+    # Confirmshaming
     {
-        "id": "syn-005",
-        "pattern_type": "Urgency Bias / False Scarcity",
-        "description": "Only 1 left in stock. Limited time deal. Order within 3 hrs.",
-        "explanation": "Low-stock count, deal badge, and order deadline create urgency to buy quickly.",
+        "id": "base-003",
+        "pattern_type": "Confirmshaming",
+        "description": "Guilt-tripping language on decline buttons like 'No thanks, I hate saving money' or 'I prefer paying full price'.",
+        "explanation": "The interface uses emotional manipulation to shame users into opting into marketing or subscriptions.",
     },
     {
-        "id": "syn-006",
-        "pattern_type": "Sneaked Basket / Forced Add-on",
-        "description": "Add a Protection Plan or Extended Warranty checkbox next to checkout.",
-        "explanation": "Prompts an extra warranty or protection add-on right beside the purchase flow.",
+        "id": "syn-003",
+        "pattern_type": "Confirmshaming",
+        "description": "No thanks, I don't care about my family's financial security.",
+        "explanation": "Manipulative decline button text guilting the user into buying insurance.",
     },
 ]
 
-all_patterns = baseline_patterns + synthetic_patterns
-
-ids = [item["id"] for item in all_patterns]
-documents = [item["description"] for item in all_patterns]
+ids = [item["id"] for item in patterns]
+documents = [item["description"] for item in patterns]
 metadatas = [
     {
         "pattern_type": item["pattern_type"],
         "explanation": item["explanation"],
     }
-    for item in all_patterns
+    for item in patterns
 ]
 
 embeddings = model.encode(documents).tolist()
