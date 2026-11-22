@@ -6,7 +6,10 @@ BASE_DIR = Path(__file__).resolve().parent
 db_path = BASE_DIR.parent / "chroma_db"
 
 client = chromadb.PersistentClient(path=str(db_path))
-collection = client.get_or_create_collection(name="dark_patterns_kb")
+collection = client.get_or_create_collection(
+    name="dark_patterns_kb",
+    metadata={"hnsw:space": "cosine"},
+)
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
@@ -56,6 +59,18 @@ synthetic_patterns = [
         "description": "Add 1-year extended protection plan for ₹499 (pre-checked by default).",
         "explanation": "Opt-out design pattern sneaking an extra fee into the final bill.",
     },
+    {
+        "id": "syn-005",
+        "pattern_type": "Urgency Bias / False Scarcity",
+        "description": "Only 1 left in stock. Limited time deal. Order within 3 hrs.",
+        "explanation": "Low-stock count, deal badge, and order deadline create urgency to buy quickly.",
+    },
+    {
+        "id": "syn-006",
+        "pattern_type": "Sneaked Basket / Forced Add-on",
+        "description": "Add a Protection Plan or Extended Warranty checkbox next to checkout.",
+        "explanation": "Prompts an extra warranty or protection add-on right beside the purchase flow.",
+    },
 ]
 
 all_patterns = baseline_patterns + synthetic_patterns
@@ -79,4 +94,4 @@ collection.upsert(
     metadatas=metadatas,
 )
 
-print(f"Successfully ingested {collection.count()} records into 'dark_patterns_kb' at {db_path}")
+print(f"Successfully ingested {collection.count()} records into 'dark_patterns_kb' (cosine) at {db_path}")
