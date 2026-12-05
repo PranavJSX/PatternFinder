@@ -14,10 +14,10 @@ collection = client.get_or_create_collection(
 )
 
 SIGNAL_KEYWORDS = (
-    "left in stock", 
+    "left in stock",
     "only 1",
     "only 2",
-    "only 3",   
+    "only 3",
     "hurry",
     "limited time",
     "deal",
@@ -53,6 +53,7 @@ WARRANTY_BADGE_RE = re.compile(
     re.IGNORECASE,
 )
 
+
 def _extract_chunks(page_text: str, max_chunks: int = 150) -> list[str]:
     # Split on newlines and sentence boundaries without breaking short UI lines
     raw_candidates = re.split(r"[\r\n]+|[!?]+|\.\s+", page_text)
@@ -64,9 +65,13 @@ def _extract_chunks(page_text: str, max_chunks: int = 150) -> list[str]:
         low = text.lower()
         if len(text) < 10 or len(text) > 260:
             continue
-        if "or its affiliates" in low or "conditions of use" in low or "privacy notice" in low:
+        if (
+            "or its affiliates" in low
+            or "conditions of use" in low
+            or "privacy notice" in low
+        ):
             continue
-        if any (b in low for b in BENIGN_PHRASES):
+        if any(b in low for b in BENIGN_PHRASES):
             continue
         if low not in seen:
             seen.add(low)
@@ -80,7 +85,9 @@ def _extract_chunks(page_text: str, max_chunks: int = 150) -> list[str]:
     priority = [c for c in cleaned if any(k in c.lower() for k in SIGNAL_KEYWORDS)]
     others = [c for c in cleaned if c not in priority]
 
-    selected = (priority[:80] + others[: max_chunks - min(80, len(priority))])[:max_chunks]
+    selected = (priority[:80] + others[: max_chunks - min(80, len(priority))])[
+        :max_chunks
+    ]
     return selected
 
 
@@ -127,11 +134,16 @@ def analyze_text_with_rag(url: str, page_text: str):
         similarity = 1.0 - float(dist_list[0])
         metadata = results["metadatas"][idx][0]
         document = results["documents"][idx][0]
-        pattern_label = metadata.get("pattern_type") or metadata.get("category") or "Dark Pattern"
+        pattern_label = (
+            metadata.get("pattern_type") or metadata.get("category") or "Dark Pattern"
+        )
         scored.append((similarity, chunks[idx], metadata, document, pattern_label))
 
     scored.sort(key=lambda item: item[0], reverse=True)
-    print("[RAG TOP 3]:", [(round(s, 4), label, c[:60]) for s, c, _, _, label in scored[:3]])
+    print(
+        "[RAG TOP 3]:",
+        [(round(s, 4), label, c[:60]) for s, c, _, _, label in scored[:3]],
+    )
 
     threshold = 0.35
     detected_patterns = []
@@ -155,7 +167,9 @@ def analyze_text_with_rag(url: str, page_text: str):
             severity = "Low"
             low_count += 1
 
-        explanation = metadata.get("explanation", "Potential manipulative design pattern detected.")
+        explanation = metadata.get(
+            "explanation", "Potential manipulative design pattern detected."
+        )
 
         detected_patterns.append(
             {
@@ -185,7 +199,9 @@ def analyze_text_with_rag(url: str, page_text: str):
         if len(detected_patterns) >= 5:
             break
 
-    top_confidence = detected_patterns[0]["confidence_score"] if detected_patterns else 0.0
+    top_confidence = (
+        detected_patterns[0]["confidence_score"] if detected_patterns else 0.0
+    )
     deception_score = min(100, int(top_confidence * 100))
 
     return {

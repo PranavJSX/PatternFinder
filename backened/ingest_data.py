@@ -51,7 +51,6 @@ patterns = [
         "description": "Flash sale ends in 00:03:45! Don't miss out on massive discounts.",
         "explanation": "A ticking countdown clock intended to induce panic buying.",
     },
-
     # Sneaked Basket / Forced Add-on
     {
         "id": "base-002",
@@ -77,7 +76,6 @@ patterns = [
         "description": "Add 1-year extended protection plan for ₹499 (pre-checked by default).",
         "explanation": "Opt-out design pattern sneaking an extra fee into the final bill.",
     },
-
     # Confirmshaming
     {
         "id": "base-003",
@@ -112,4 +110,6 @@ collection.upsert(
     metadatas=metadatas,
 )
 
-print(f"Successfully ingested {collection.count()} records into 'dark_patterns_kb' (cosine) at {db_path}")
+print(
+    f"Successfully ingested {collection.count()} records into 'dark_patterns_kb' (cosine) at {db_path}"
+)

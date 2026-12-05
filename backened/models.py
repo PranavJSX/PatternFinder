@@ -2,17 +2,24 @@ from datetime import datetime
 from typing import Optional, List
 from pydantic import BaseModel, Field
 
+
 # Define the incoming request schema using pydantic
 class PageContentRequest(BaseModel):
     url: str
-    text_snippet: Optional[str] = Field(None, description="Raw text extracted from the shopping page")
-    html_content: Optional[str] = Field(None, description="Raw HTML for rule-based DOM checking")
+    text_snippet: Optional[str] = Field(
+        None, description="Raw text extracted from the shopping page"
+    )
+    html_content: Optional[str] = Field(
+        None, description="Raw HTML for rule-based DOM checking"
+    )
+
 
 class BoundingBox(BaseModel):
     x: int
     y: int
     width: int
     height: int
+
 
 class TargetElement(BaseModel):
     tag: str
@@ -21,6 +28,7 @@ class TargetElement(BaseModel):
     xpath: str
     text_content: Optional[str] = ""
     bounding_box: BoundingBox
+
 
 class DetectedPattern(BaseModel):
     id: str
@@ -31,14 +39,17 @@ class DetectedPattern(BaseModel):
     explanation: str
     target_element: TargetElement
     detection_source: str
+
     class Config:
         populate_by_name = True
+
 
 class ReportSummary(BaseModel):
     total_patterns_detected: int
     high_severity_count: int
     medium_severity_count: int
     low_severity_count: int
+
 
 class DarkPatternReport(BaseModel):
     scanned_url: str
