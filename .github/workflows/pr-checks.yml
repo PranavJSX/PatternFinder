@@ -1,0 +1,40 @@
+name: PR Quality Checks
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Black and Ruff
+        run: pip install black ruff
+
+      - name: Check Black formatting
+        run: black --check .
+
+      - name: Run Ruff Linter
+        run: ruff check .
+
+  extension-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check prettier formatting on extension files
+        run: npx prettier --check "extension/**/*.{js,json,html,css}"
