@@ -14,10 +14,10 @@ collection = client.get_or_create_collection(
 )
 
 SIGNAL_KEYWORDS = (
-    "left in stock",
+    "left in stock", 
     "only 1",
     "only 2",
-    "only 3",
+    "only 3",   
     "hurry",
     "limited time",
     "deal",
@@ -32,6 +32,26 @@ SIGNAL_KEYWORDS = (
     "saving",
 )
 
+BENIGN_PHRASES = (
+    "delivering to",
+    "update location",
+    "days service centre",
+    "days replacement",
+    "pay on delivery",
+    "free delivery",
+    "top brand",
+    "amazon delivered",
+    "ships from",
+    "sold by",
+    "secure transaction",
+)
+
+# Matches standalone manufacturer warranty badges like "1 Year Warranty", "2 Years Warranty", "6 Months Warranty"
+# while NOT matching actionable upsells like "Add a Protection Plan" or "Add 2 Year Extended Warranty"
+WARRANTY_BADGE_RE = re.compile(
+    r"^(?:\d+\s*(?:year|years|yr|yrs|month|months|mo|mos)\s+warranty|warranty\s+policy)$",
+    re.IGNORECASE,
+)
 
 def _extract_chunks(page_text: str, max_chunks: int = 150) -> list[str]:
     # Split on newlines and sentence boundaries without breaking short UI lines
@@ -45,6 +65,8 @@ def _extract_chunks(page_text: str, max_chunks: int = 150) -> list[str]:
         if len(text) < 10 or len(text) > 260:
             continue
         if "or its affiliates" in low or "conditions of use" in low or "privacy notice" in low:
+            continue
+        if any (b in low for b in BENIGN_PHRASES):
             continue
         if low not in seen:
             seen.add(low)
@@ -111,7 +133,7 @@ def analyze_text_with_rag(url: str, page_text: str):
     scored.sort(key=lambda item: item[0], reverse=True)
     print("[RAG TOP 3]:", [(round(s, 4), label, c[:60]) for s, c, _, _, label in scored[:3]])
 
-    threshold = 0.28
+    threshold = 0.35
     detected_patterns = []
     high_count = 0
     medium_count = 0

@@ -68,7 +68,7 @@ patterns = [
     {
         "id": "sneak-002",
         "pattern_type": "Sneaked Basket / Forced Add-on",
-        "description": "1 Year Extended Warranty",
+        "description": "Add 1-Year Extended Warranty for ₹599",
         "explanation": "Optional warranty add-on positioned right near the buy/checkout flow.",
     },
     {
