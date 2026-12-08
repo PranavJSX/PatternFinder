@@ -1,7 +1,9 @@
 import os
 import sys
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if ROOT_DIR not in sys.path:
+    sys.path.append(ROOT_DIR)
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from models import DarkPatternReport, PageContentRequest
@@ -14,10 +16,15 @@ app = FastAPI(title="Anti-Dark-Pattern API", version="1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # In production we will ommit this, in dev mode this is fine
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
 
 
 # POST endpoint which receives text from the website to analyze and then evaluates it
