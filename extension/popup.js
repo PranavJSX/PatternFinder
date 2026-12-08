@@ -28,7 +28,7 @@ document.getElementById("scanBtn").addEventListener("click", async () => {
     const pageData = injectionResults[0].result;
 
     // 3. Send extracted page data to FastAPI backend
-    const response = await fetch("http://127.0.0.1:8000/analyze", {
+    const response = await fetch("https://patternfinder.onrender.com/analyze", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
