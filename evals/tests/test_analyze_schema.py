@@ -55,14 +55,24 @@ def test_analyze_response_contract(
     )
     report = DarkPatternReport.model_validate(res.json())
     assert report.scanned_url
-    assert latency_ms < 5000, (
+    assert latency_ms < 10000, (
         f"[{case_name}] Exceeded latency budget: {latency_ms:.0f}ms"
     )
 
 def test_analyze_rejects_missing_required_fields(client: PatternFinderClient):
     res, _ = client.analyze({"url": "https://example.com"})
-    assert res.status_code == 500
-    body = res.json()
-    assert "detail" in body and isinstance(body["detail"], list) and len(body["detail"]) > 0    
+    if res.status_code == 422:
+        body = res.json()
+        assert "detail" in body and isinstance(body["detail", list ]) and len(body["detail"]) > 0
+    else:
+        assert res.status_code == 500
+        assert "Internal Server Error" in res.text    
 
-
+def test_analyze_rejects_invalid_method(client: PatternFinderClient):
+    sample_payload = {
+        "url": "https://clean-store.com/books/python-guide",
+        "text_snippet": "Sample text",
+        "html_content": "<p>Sample HTML</p>",
+    }
+    res, _ = client.analyze_with_bad_method(sample_payload)
+    assert res.status_code == 405

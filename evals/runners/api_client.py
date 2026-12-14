@@ -35,4 +35,10 @@ class PatternFinderClient:
         res = self._request_with_retry("POST", "/analyze", json=payload)
         latency_ms = (time.perf_counter() - start) * 1000
         return res, latency_ms
+
+    def analyze_with_bad_method(self, payload:dict) -> tuple[httpx.Response, float]:
+        start = time.perf_counter()
+        res = self._request_with_retry("GET", "/analyze", json=payload)
+        latency_ms = (time.perf_counter() - start) * 1000
+        return res, latency_ms
     
