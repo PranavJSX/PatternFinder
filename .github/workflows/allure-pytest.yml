@@ -1,0 +1,75 @@
+name: PatternFinder Evals & Allure Report
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: " 0 2 * * *" # Daily at 2:00 UTC (keeps render warm and avoids PR noise)
+  push:
+    branches: [main, feat/e2e-pydantic-evals]
+    paths:
+      - "evals/**"
+      - ".github/workflows/allure-pytest.yml"
+
+concurrency:
+  group: "pages-eval-report"
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  eval-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install upgrade pip
+          pip install pytest htppx pydantic allure-pytest
+
+      - name: Run contract evals with Allure report
+        env:
+          PATTERNFINDER_BASE_URL: ${{vars.PATTERNFINDER_BASE_URL || 'https://patternfinder.onrender.com'}}
+          EVAL_TIMEOUT_SECONDS: "60"
+        run: |
+          python -m pytest evals/test -v --alluredir=allure-results
+
+      - name: Set up Node.js & Allure CLI
+        if: always()
+        user: actions/setup-node@v4
+        with:
+          version: "22"
+
+      - if: always()
+        run: npm install -g allure
+
+      - name: Generate Allure HTML report
+        if: always()
+        run: allure generate allure-results -o allure-report --clean
+
+      - name: Upload Pages artifact
+        if: always()
+        uses: action/upload-pages-artifact@v4
+        with:
+          path: allure-report
+
+deploy:
+  needs: eval-and-build
+  if: always() && needs.eval-and-build.outputs.results != 'cancelled'
+  runs-on: ubuntu-latest
+  environment:
+    name: github-actions
+    url: ${{ steps.deployement.outputs.page_url}}
+  steps:
+    - name: Deploy to github pages
+      id: deployement
+      uses: actions/deploy-pages@v4
