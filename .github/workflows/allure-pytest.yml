@@ -45,7 +45,7 @@ jobs:
 
       - name: Set up Node.js & Allure CLI
         if: always()
-        user: actions/setup-node@v4
+        uses: actions/setup-node@v4
         with:
           version: "22"
 
