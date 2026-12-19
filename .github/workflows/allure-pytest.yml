@@ -62,14 +62,14 @@ jobs:
         with:
           path: allure-report
 
-deploy:
-  needs: eval-and-build
-  if: always() && needs.eval-and-build.outputs.results != 'cancelled'
-  runs-on: ubuntu-latest
-  environment:
-    name: github-actions
-    url: ${{ steps.deployement.outputs.page_url}}
-  steps:
-    - name: Deploy to github pages
-      id: deployement
-      uses: actions/deploy-pages@v4
+  deploy:
+    needs: eval-and-build
+    if: always() && needs.eval-and-build.outputs.results != 'cancelled'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-actions
+      url: ${{ steps.deployement.outputs.page_url}}
+    steps:
+      - name: Deploy to github pages
+        id: deployement
+        uses: actions/deploy-pages@v4
